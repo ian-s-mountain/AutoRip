@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.env
+!exemple.env
+*.log
+*.tsbuildinfo
+*.db
+*.db-journal

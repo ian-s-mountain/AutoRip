@@ -1,0 +1,31 @@
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/data/autorip.db
+      OMDB_API_KEY: ${OMDB_API_KEY:-}
+      PORT: 4100
+    command: sh -c "npx prisma db push --skip-generate --accept-data-loss && npm run dev"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
+      - autorip_data:/data
+    ports:
+      - "4100:4100"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:4100
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+    ports:
+      - "5173:5173"
+
+volumes:
+  autorip_data:

@@ -1,0 +1,46 @@
+# Recette d'AutoRip pour OpenMediaVault : Services > Compose > Files.
+# Les réglages (exemple.env) vont dans la zone Environment.
+services:
+  backend:
+    build:
+      context: https://github.com/ian-s-mountain/AutoRip.git#main:backend
+      dockerfile: Dockerfile.prod
+    image: autorip-backend
+    container_name: autorip-backend
+    environment:
+      DATABASE_URL: file:/data/autorip.db
+      OUTPUT_ROOT: /output
+      OUTPUT_ROOT_MUSIC: /output-music
+      DISC_DEVICE: /dev/sr0
+      OMDB_API_KEY: ${OMDB_API_KEY}
+      AUTORIP_CONTACT: ${AUTORIP_CONTACT}
+    devices:
+      - ${LECTEUR}:/dev/sr0
+    group_add:
+      - "24" # cdrom
+    volumes:
+      - ${DATA}/autorip/base:/data
+      - ${DATA}/autorip/travail:/output
+      - ${DISQUE}/rip:/output/Rip
+      - ${DISQUE}/films:/output/Films
+      - ${DISQUE}/series:/output/Séries
+      - ${DISQUE}/musique:/output-music
+      # Sans cette ligne, AutoRip ne voit jamais qu'un disque est inséré.
+      - /run/udev:/run/udev:ro
+    restart: unless-stopped
+    # Encodage QuickSync (Intel) : retirez les # si « ls /dev/dri » affiche
+    # renderD128, et ajoutez dans group_add, sous "24", le numéro donné par
+    # « getent group render ».
+    #   - /dev/dri:/dev/dri      <- à mettre sous « devices: »
+
+  frontend:
+    build:
+      context: https://github.com/ian-s-mountain/AutoRip.git#main:frontend
+      dockerfile: Dockerfile.prod
+    image: autorip-frontend
+    container_name: autorip
+    depends_on:
+      - backend
+    ports:
+      - "8093:80"
+    restart: unless-stopped

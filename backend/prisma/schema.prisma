@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum support in Prisma — validated in app code instead.
+// type: "film" | "serie" | "cd"
+// status: "queued" | "ripping" | "done" | "failed"
+model Job {
+  id               String    @id @default(cuid())
+  batchId          String
+  batchIndex       Int       @default(0)
+  batchTotal       Int       @default(1)
+  type             String
+  name             String
+  year             Int?
+  season           Int?
+  episode          Int?
+  episodeTitle     String?   // titre de l'épisode, saisi dans l'historique (serie seulement)
+  titleIndex       Int?      // HandBrake title index — null for type "cd"
+  audioTrackIds    String
+  subtitleTrackIds String
+  encoder          String
+  quality          Int
+  status           String    @default("queued")
+  progress         Float     @default(0)
+  outputPath       String?
+  sizeBytes        BigInt?   // > 2 Go possible : Int (32 bits) déborde
+  error            String?
+  createdAt        DateTime  @default(now())
+  finishedAt       DateTime?
+  discid           String?   // MusicBrainz disc id — cd only
+  trackNumber      Int?      // CD track number — cd only
+  trackTitle       String?   // CD track title — cd only
+  albumArtist      String?   // CD album artist — cd only
+}
+
+// mediaType: "video" | "audio" — film and serie both search the "video" list.
+// kind: "omdb" | "tmdb" | "musicbrainz" | "discogs" | "custom"
+// baseUrl..idPath are set for kind "custom" only, null for the 4 builtins.
+model MetadataProvider {
+  id           String   @id @default(cuid())
+  mediaType    String
+  kind         String
+  name         String
+  builtin      Boolean  @default(false)
+  enabled      Boolean  @default(true)
+  isDefault    Boolean  @default(false) // exactly one true per mediaType, enforced in app code
+  apiKey       String?  // null for musicbrainz
+
+  baseUrl      String?
+  queryParam   String?
+  extraParams  String?  // JSON object string, values may contain "{apiKey}"
+  extraHeaders String?  // JSON object string, values may contain "{apiKey}"
+  resultsPath  String?  // dot-path to the results array in the JSON response
+  titlePath    String?  // dot-path within one result item
+  subtitlePath String?
+  yearPath     String?
+  idPath       String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

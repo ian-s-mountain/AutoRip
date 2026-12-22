@@ -1,0 +1,41 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Node.js 20 (Ubuntu's own repo is too old), HandBrakeCLI (no
+# decryption library: protected discs are refused), udev (for udevadm disc-status checks), eject, the Intel VAAPI
+# driver so HandBrakeCLI can use the host iGPU for qsv_h264 encoding, and
+# cdparanoia + flac for audio-CD extraction/encoding.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl ca-certificates gnupg \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y --no-install-recommends \
+      nodejs \
+      handbrake-cli \
+      udev \
+      eject \
+      cdparanoia \
+      flac \
+      intel-media-va-driver-non-free \
+      libmfx1 \
+      vainfo \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm install
+
+COPY prisma ./prisma
+RUN npx prisma generate
+
+COPY . .
+RUN npm run build
+
+EXPOSE 4100
+
+# --accept-data-loss: this table is disposable rip-job history, not data
+# worth protecting a schema migration around — fine to let db push drop/alter
+# columns on schema changes without a manual migration step.
+CMD ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && node dist/index.js"]
