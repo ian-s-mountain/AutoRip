@@ -2,7 +2,7 @@
 
 Glissez un disque dans le lecteur de votre serveur, ouvrez une page web, cliquez : AutoRip en fait des fichiers prêts pour Jellyfin.
 
-C'est le logiciel du chapitre 13 du livre **« Un vieux PC, un nuage à soi — Fabriquer son NAS maison avec du matériel de récupération »**, de Ian S. Mountain. Les autres fichiers du livre sont dans [`nas-maison`](https://github.com/ian-s-mountain/nas-maison).
+C'est le logiciel du chapitre 13 du livre **« Ne jetez pas ce vieux PC ! — Fabriquer son NAS maison avec du matériel de récupération »**, de Ian S. Mountain. Les autres fichiers du livre sont dans [`nas-maison`](https://github.com/ian-s-mountain/nas-maison).
 
 ## Ce qu'il fait
 
